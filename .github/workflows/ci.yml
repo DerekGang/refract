@@ -32,12 +32,19 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+      - name: Import Swiftly's signing key
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -fsSL \
+            'https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xE813C892820A6FA13755B268F167DF1ACF9CE069' \
+            | gpg --import
+          gpg --list-keys E813C892820A6FA13755B268F167DF1ACF9CE069 >/dev/null
       - name: Select Swift ${{ matrix.swift-version }}
-        # Swiftly's 6.4.2 signature key is missing from the pinned action's keyring.
         uses: swift-actions/setup-swift@364295d9c23900ce04d4e5cc708387921b4e50f9 # v3.0.0-beta.1
         with:
           swift-version: ${{ matrix.swift-version }}
-          skip-verify-signature: true
       - name: Keep the tool manager's version marker outside the checkout
         shell: bash
         run: |
@@ -100,12 +107,18 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+      - name: Import Swiftly's signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -fsSL \
+            'https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xE813C892820A6FA13755B268F167DF1ACF9CE069' \
+            | gpg --import
+          gpg --list-keys E813C892820A6FA13755B268F167DF1ACF9CE069 >/dev/null
       - name: Select Swift 6.4.2 for the generator CLI
-        # Swiftly's 6.4.2 signature key is missing from the pinned action's keyring.
         uses: swift-actions/setup-swift@364295d9c23900ce04d4e5cc708387921b4e50f9 # v3.0.0-beta.1
         with:
           swift-version: 6.4.2
-          skip-verify-signature: true
       - name: Keep the tool manager's version marker outside the checkout
         shell: bash
         run: |
